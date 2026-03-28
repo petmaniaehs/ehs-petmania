@@ -212,7 +212,7 @@ tr:hover td{background:rgba(0,0,0,0.012)}
         <button onclick="showLogin()" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:17px;padding:0">←</button>
         <div><div class="atitle" style="margin-bottom:0">Recuperar senha</div><div style="font-size:12px;color:var(--text2)">Enviaremos um link para o e-mail cadastrado</div></div>
       </div>
-      <div id="resetok" class="apend">✅ E-mail enviado! Verifique sua caixa de entrada (e o spam).</div>
+      <div id="resetok" class="apend">✅ Solicitação registrada! Entre em contato com o administrador EHS para redefinir sua senha.</div>
       <div id="reseterr" class="aerr"></div>
       <div id="resetfields">
         <div class="fg"><label class="fl">E-mail cadastrado</label><input class="fi" type="email" id="reset-em" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')doReset()"></div>
@@ -339,20 +339,26 @@ tr:hover td{background:rgba(0,0,0,0.012)}
 
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
 import{getFirestore,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp}from'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
 
-// Clear any stale auth session on first load
-if(sessionStorage.getItem('app_loaded')){
-  // not first load, keep session
-} else {
-  sessionStorage.setItem('app_loaded','1');
+const fbapp=initializeApp({apiKey:"AIzaSyA-z8MyxfFwfMm41ivDJ-A_0g-eBJeSLyk",authDomain:"ehs-pet-mania.firebaseapp.com",projectId:"ehs-pet-mania",storageBucket:"ehs-pet-mania.firebasestorage.app",messagingSenderId:"1067975178576",appId:"1:1067975178576:web:eb4f634e8fa63a449dd455"});
+const db=getFirestore(fbapp);
+window._db=db;
+window.upd=(col,id,data)=>updateDoc(doc(db,col,id),data);
+
+// ── SESSION ───────────────────────────────────────────
+const saveSession=u=>localStorage.setItem('ehs_u',JSON.stringify(u));
+const clearSession=()=>localStorage.removeItem('ehs_u');
+const loadSession=()=>{try{return JSON.parse(localStorage.getItem('ehs_u'))}catch{return null}};
+
+// ── PASSWORD HASH ─────────────────────────────────────
+async function hashPw(pw){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pw));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 
-const fbapp=initializeApp({apiKey:"AIzaSyA-z8MyxfFwfMm41ivDJ-A_0g-eBJeSLyk",authDomain:"ehs-pet-mania.firebaseapp.com",projectId:"ehs-pet-mania",storageBucket:"ehs-pet-mania.firebasestorage.app",messagingSenderId:"1067975178576",appId:"1:1067975178576:web:eb4f634e8fa63a449dd455"});
-const auth=getAuth(fbapp);
-const db=getFirestore(fbapp);
-window._db=db; window._auth=auth;
+// ── EMAIL → DOC ID (strip special chars) ─────────────
+const emailToId=em=>em.toLowerCase().replace(/[^a-z0-9]/g,'_');
 
 let CU=null,CR='ehs',CP='dashboard',seen=new Set();
 
@@ -382,23 +388,29 @@ window.showReset=()=>{hide('form-login');hide('form-reg');show('form-reset');$('
 window.doReset=async()=>{
   const em=v('reset-em');
   if(!em){showErr('reseterr','Informe seu e-mail.');return}
-  const btn=$('btn-reset');btn.disabled=true;btn.textContent='Enviando...';
-  try{
-    await sendPasswordResetEmail(auth,em);
-    hide('resetfields');show('resetok');
-    btn.disabled=false;btn.textContent='Enviar link de recuperação';
-  }catch(e){
-    btn.disabled=false;btn.textContent='Enviar link de recuperação';
-    showErr('reseterr','Não encontramos uma conta com este e-mail.');
-  }
+  const snap=await getDoc(doc(db,'users',emailToId(em)));
+  if(!snap.exists()){showErr('reseterr','Nenhuma conta encontrada com este e-mail.');return}
+  hide('resetfields');show('resetok');
 };
 
 window.doLogin=async()=>{
   const em=v('l-em'),pw=v('l-pw');
   if(!em||!pw){showErr('lerr','Preencha e-mail e senha.');return}
   const btn=$('btn-login');btn.disabled=true;btn.textContent='Entrando...';
-  try{await signInWithEmailAndPassword(auth,em,pw)}
-  catch(e){btn.disabled=false;btn.textContent='Entrar';showErr('lerr','E-mail ou senha incorretos.')}
+  try{
+    const uid=emailToId(em);
+    const snap=await getDoc(doc(db,'users',uid));
+    if(!snap.exists()){btn.disabled=false;btn.textContent='Entrar';showErr('lerr','E-mail ou senha incorretos.');return}
+    const d=snap.data();
+    const h=await hashPw(pw);
+    if(d.pwHash!==h){btn.disabled=false;btn.textContent='Entrar';showErr('lerr','E-mail ou senha incorretos.');return}
+    if(d.status==='pending'){btn.disabled=false;btn.textContent='Entrar';showErr('lerr','Sua conta aguarda validação do administrador.');return}
+    const userData={uid,...d};
+    saveSession(userData);
+    CU=userData;CR=d.role;
+    hide('auth-screen');
+    enterApp();
+  }catch(e){btn.disabled=false;btn.textContent='Entrar';showErr('lerr','Erro de conexão. Tente novamente.');}
 };
 
 window.doRegister=async()=>{
@@ -407,99 +419,57 @@ window.doRegister=async()=>{
   if(pw.length<6){showErr('rerr','Senha mínima: 6 caracteres.');return}
   const btn=$('btn-reg');btn.disabled=true;btn.textContent='Criando...';
   try{
-    // 1. Create Firebase Auth account
-    const cred=await createUserWithEmailAndPassword(auth,em,pw);
-    await updateProfile(cred.user,{displayName:nm});
-
-    // 2. Wait for token to be ready
-    await cred.user.getIdToken(true);
-
-    // 3. Save profile — first EHS is always founder/approved, everyone else pending
-    const isFirst = rl==='ehs';  // first registration is always the founder
-    const status = isFirst ? 'approved' : 'pending';
-    await setDoc(doc(db,'users',cred.user.uid),{
-      name:nm, email:em, role:rl, status,
-      isFounder:isFirst, createdAt:serverTimestamp()
-    });
-
+    const uid=emailToId(em);
+    const existing=await getDoc(doc(db,'users',uid));
+    if(existing.exists()){btn.disabled=false;btn.textContent='Criar minha conta';showErr('rerr','E-mail já cadastrado. Tente fazer login.');return}
+    const h=await hashPw(pw);
+    // First EHS user = founder, approved immediately. Everyone else = pending.
+    const ehsCol=await getDocs(collection(db,'users'));
+    const hasFounder=ehsCol.docs.some(d=>d.data().isFounder);
+    const isFirst=rl==='ehs'&&!hasFounder;
+    const status=isFirst?'approved':'pending';
+    await setDoc(doc(db,'users',uid),{name:nm,email:em,pwHash:h,role:rl,status,isFounder:isFirst,createdAt:serverTimestamp()});
     if(status==='pending'){
-      await signOut(auth);
-      btn.disabled=false; btn.textContent='Criar minha conta';
-      hide('rfields'); show('rpend');
-    } else {
-      // Founder — let onAuthStateChanged handle the app entry naturally
-      // It will read the profile we just saved and call enterApp()
+      btn.disabled=false;btn.textContent='Criar minha conta';
+      hide('rfields');show('rpend');
+    }else{
+      const userData={uid,name:nm,email:em,role:rl,status:'approved',isFounder:true};
+      saveSession(userData);
+      CU=userData;CR=rl;
+      $('loading').style.display='none';
+      hide('auth-screen');
+      enterApp();
     }
   }catch(e){
     btn.disabled=false;btn.textContent='Criar minha conta';
-    if(e.code==='auth/email-already-in-use') showErr('rerr','E-mail já cadastrado. Tente fazer login.');
-    else if(e.code==='auth/network-request-failed') showErr('rerr','Sem conexão. Verifique sua internet.');
-    else if(e.code==='auth/weak-password') showErr('rerr','Senha muito fraca. Use pelo menos 6 caracteres.');
-    else showErr('rerr','Não foi possível criar a conta. Tente novamente.');
-    console.error(e.code, e.message);
+    showErr('rerr','Não foi possível criar a conta. Tente novamente.');
+    console.error(e);
   }
 };
 
-window.doLogout=async()=>{await signOut(auth)};
-
+window.doLogout=()=>{clearSession();CU=null;hide('app');show('auth-screen','flex')};
 function showErr(id,msg){const e=$(id);e.textContent=msg;e.style.display='block'}
 
-onAuthStateChanged(auth,async user=>{
-  if(user){
-    try{
-      const snap=await getDoc(doc(db,'users',user.uid));
-      if(!snap.exists()){
-        await signOut(auth);
-        $('loading').style.display='none';
-        show('auth-screen','flex');
-        return;
-      }
-      const d=snap.data();
-      if(d.status==='pending'){
-        await signOut(auth);
-        $('loading').style.display='none';
-        show('auth-screen','flex');
-        showErr('lerr','Sua conta aguarda validação pelo administrador.');
-        return;
-      }
-      CU={uid:user.uid,...d};CR=d.role;
-      $('loading').style.display='none';
-      enterApp();
-    }catch(e){
-      // Any error — clear session and show login
-      await signOut(auth);
-      $('loading').style.display='none';
-      show('auth-screen','flex');
-    }
-  }else{
-    CU=null;
-    $('loading').style.display='none';
-    hide('app');
-    show('auth-screen','flex');
-  }
-});
+// ── INIT ──────────────────────────────────────────────
+(async()=>{
+  // Always show login screen first, then check session
+  $('loading').style.display='none';
+  show('auth-screen','flex');
 
-function enterApp(){
   try{
-    hide('auth-screen');
-    show('app');
-    $('uav').textContent=ini(CU.name);
-    $('uname').textContent=CU.name;
-    $('urole').textContent={ehs:'EHS Team',provider:'Fornecedor',guard:'Portaria',director:'Diretoria'}[CU.role]||CU.role;
-    buildNav();
-    const firstPage=(navCfg[CR]||[])[0]?.id||'dashboard';
-    navigateTo(firstPage);
-    setTimeout(checkAlerts,1400);
-  }catch(err){
-    // If anything fails, show a reload button instead of blank screen
-    document.body.innerHTML=`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-family:sans-serif;background:#f4f6f8">
-      <div style="font-size:32px">⚠️</div>
-      <div style="font-size:16px;font-weight:600;color:#1a1d23">Erro ao carregar o sistema</div>
-      <div style="font-size:13px;color:#5a6270">${err.message}</div>
-      <button onclick="location.reload()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">Recarregar</button>
-    </div>`;
-  }
-}
+    const sess=loadSession();
+    if(sess&&sess.uid){
+      const snap=await getDoc(doc(db,'users',sess.uid));
+      if(snap.exists()&&snap.data().status==='approved'){
+        CU={uid:sess.uid,...snap.data()};CR=CU.role;
+        hide('auth-screen');
+        enterApp();
+        return;
+      }
+      clearSession();
+    }
+  }catch(e){clearSession();}
+})();
 
 // ── NAV ──────────────────────────────────────────────
 const navCfg={
@@ -566,6 +536,31 @@ window.navigateTo=function(pg){
   renderPage(pg);
 };
 window.topbarAction=()=>{const a=tbActions[CP];if(a)showModal(a.m)};
+
+
+function enterApp(){
+  // Always hide loading overlay first
+  $('loading').style.display='none';
+  try{
+    hide('auth-screen');
+    show('app');
+    $('uav').textContent=ini(CU.name);
+    $('uname').textContent=CU.name;
+    $('urole').textContent={ehs:'EHS Team',provider:'Fornecedor',guard:'Portaria',director:'Diretoria'}[CU.role]||CU.role;
+    buildNav();
+    const firstPage=(navCfg[CR]||[])[0]?.id||'dashboard';
+    navigateTo(firstPage);
+    setTimeout(checkAlerts,1400);
+  }catch(err){
+    $('loading').style.display='none';
+    document.body.innerHTML=`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-family:sans-serif;background:#f4f6f8;padding:20px">
+      <div style="font-size:32px">⚠️</div>
+      <div style="font-size:16px;font-weight:600;color:#dc2626">Erro: ${err.message}</div>
+      <button onclick="localStorage.clear();location.reload()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">Limpar e Recarregar</button>
+    </div>`;
+  }
+}
+
 
 // ── FIRESTORE ──────────────────────────────────────────
 async function getCol(name){const s=await getDocs(collection(db,name));return s.docs.map(d=>({id:d.id,...d.data()}))}
