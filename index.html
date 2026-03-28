@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EHS PetMania — Nexus Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f8;--bg2:#fff;--bg3:#f0f2f5;--bg4:#e8ebef;--border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.13);--text:#1a1d23;--text2:#5a6270;--text3:#9ba3ae;--green:#16a34a;--gbg:rgba(22,163,74,0.08);--gbrd:rgba(22,163,74,0.22);--yellow:#d97706;--ybg:rgba(217,119,6,0.08);--ybrd:rgba(217,119,6,0.22);--red:#dc2626;--rbg:rgba(220,38,38,0.07);--rbrd:rgba(220,38,38,0.2);--blue:#2563eb;--bbg:rgba(37,99,235,0.07);--bbrd:rgba(37,99,235,0.2);--acc:#16a34a;--sw:240px;--r:10px;--rs:6px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh;overflow-x:hidden}
+/* LOADING */
+#loading{position:fixed;inset:0;background:rgba(255,255,255,0.95);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.spin{width:30px;height:30px;border:3px solid var(--border2);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* AUTH */
+.aw{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:relative;overflow:hidden}
+.aw::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(22,163,74,0.06) 0%,transparent 70%);top:-100px;left:-100px;pointer-events:none}
+.ac{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:42px;width:420px;max-width:94vw;position:relative;z-index:1;box-shadow:0 4px 24px rgba(0,0,0,0.07)}
+.alogo{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.lic{width:33px;height:33px;background:var(--acc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff}
+.alogo span{font-size:16px;font-weight:600;letter-spacing:-.3px}
+.alogo em{color:var(--acc);font-style:normal}
+.atitle{font-size:20px;font-weight:600;margin-bottom:4px;letter-spacing:-.4px}
+.asub{color:var(--text2);font-size:13px;margin-bottom:22px}
+.fg{margin-bottom:13px}
+.fl{font-size:11px;color:var(--text2);margin-bottom:5px;display:block;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.fi{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:10px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--acc)}
+.fi::placeholder{color:var(--text3)}
+.bprim{width:100%;background:var(--acc);border:none;border-radius:var(--rs);color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:11px;cursor:pointer;transition:all .2s;margin-top:4px}
+.bprim:hover{background:#15803d;transform:translateY(-1px)}
+.bprim:disabled{background:#9ca3af;cursor:not-allowed;transform:none}
+.aswitch{text-align:center;margin-top:14px;font-size:13px;color:var(--text2)}
+.alink{color:var(--acc);font-weight:600;cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;font-size:13px}
+.aerr{display:none;background:var(--rbg);border:1px solid var(--rbrd);border-radius:var(--rs);padding:9px 12px;margin-bottom:11px;font-size:13px;color:var(--red);line-height:1.4}
+.apend{display:none;background:var(--ybg);border:1px solid var(--ybrd);border-radius:var(--rs);padding:13px;margin-top:10px;font-size:13px;color:var(--yellow);line-height:1.6}
+/* SIDEBAR */
+#app{display:none}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:var(--sw);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto;box-shadow:2px 0 8px rgba(0,0,0,0.04)}
+.slogo{padding:17px 15px 13px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);margin-bottom:5px}
+.slogo .lic{width:25px;height:25px;font-size:12px;border-radius:6px}
+.slogo span{font-size:14px;font-weight:600;letter-spacing:-.3px}
+.slogo em{color:var(--acc);font-style:normal}
+.sbrand{font-size:9px;color:var(--text3);letter-spacing:.5px;margin-top:1px}
+.nsec{padding:7px 10px 2px;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 12px;margin:1px 4px;border-radius:var(--rs);cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;transition:all .15s;border:none;background:transparent;width:calc(100% - 8px);text-align:left}
+.ni:hover{background:var(--bg3);color:var(--text)}
+.ni.active{background:rgba(22,163,74,0.1);color:var(--acc);font-weight:500}
+.nic{font-size:14px;width:16px;text-align:center;flex-shrink:0}
+.nbdg{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:9px}
+.sfoot{margin-top:auto;padding:11px 7px;border-top:1px solid var(--border)}
+.ucard{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:var(--rs)}
+.uav{width:29px;height:29px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.uname{font-size:13px;font-weight:500}
+.urole{font-size:11px;color:var(--text2)}
+.logbtn{margin-top:6px;width:100%;background:transparent;border:1px solid var(--border2);border-radius:var(--rs);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;padding:6px;cursor:pointer;transition:all .15s}
+.logbtn:hover{background:var(--rbg);border-color:var(--rbrd);color:var(--red)}
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+.ptitle{font-size:15px;font-weight:600;letter-spacing:-.3px}
+.psub{font-size:11px;color:var(--text2);margin-top:1px}
+.tbr{display:flex;gap:8px;align-items:center}
+.tbst{font-size:11px;color:var(--text3);display:flex;align-items:center;padding:3px 9px;background:var(--bg3);border-radius:20px;border:1px solid var(--border);gap:5px}
+.tbd{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.bellb{position:relative;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);width:33px;height:33px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px}
+.bellbdg{display:none;position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 4px;border-radius:9px;min-width:16px;text-align:center;border:2px solid var(--bg2)}
+.btn{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;padding:7px 12px;cursor:pointer;transition:all .15s;font-weight:500}
+.btn:hover{background:var(--bg4)}
+.btng{background:var(--acc);border-color:var(--acc);color:#fff}
+.btng:hover{background:#15803d}
+.content{padding:24px;flex:1}
+/* CARDS */
+.kg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px 17px}
+.kl{font-size:11px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.kv{font-size:25px;font-weight:600;letter-spacing:-1px;line-height:1}
+.kd{font-size:11px;color:var(--text2);margin-top:3px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:17px}
+.chdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.ctit{font-size:14px;font-weight:600}
+.csub{font-size:12px;color:var(--text2);margin-top:1px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:8px 12px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(0,0,0,0.012)}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.bg{background:var(--gbg);color:var(--green);border:1px solid var(--gbrd)}
+.by{background:var(--ybg);color:var(--yellow);border:1px solid var(--ybrd)}
+.br{background:var(--rbg);color:var(--red);border:1px solid var(--rbrd)}
+.bb{background:var(--bbg);color:var(--blue);border:1px solid var(--bbrd)}
+.bgr{background:rgba(0,0,0,0.05);color:var(--text2);border:1px solid var(--border2)}
+.dot{width:5px;height:5px;border-radius:50%;display:inline-block}
+.dg{background:var(--green)}.dy{background:var(--yellow)}.dr{background:var(--red)}.db{background:var(--blue)}
+/* PROGRESS */
+.pw{background:var(--bg3);border-radius:3px;height:5px;overflow:hidden}
+.pb{height:100%;border-radius:3px;transition:width .5s}
+/* DOC CARDS */
+.dg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.dc{background:var(--bg3);border-radius:var(--rs);padding:12px 14px;border-left:3px solid transparent;display:flex;flex-direction:column;gap:5px}
+.dc.green{border-left-color:var(--green)}.dc.yellow{border-left-color:var(--yellow)}.dc.red{border-left-color:var(--red)}
+/* BUTTONS XS */
+.bx{font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.bx:hover{color:var(--text);background:var(--bg4)}
+.bx.ok{border-color:var(--gbrd);color:var(--green)}
+.bx.no{border-color:var(--rbrd);color:var(--red)}
+/* MODAL */
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center}
+.mov.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:13px;padding:24px;width:490px;max-width:92vw;max-height:88vh;overflow-y:auto;animation:mn .2s ease;box-shadow:0 8px 40px rgba(0,0,0,0.12)}
+@keyframes mn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.mtit{font-size:15px;font-weight:600;margin-bottom:5px}
+.msub{font-size:13px;color:var(--text2);margin-bottom:18px}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.mitem{display:flex;flex-direction:column;gap:4px}
+.mitem.full{grid-column:1/-1}
+.ml{font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.mi{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:8px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s}
+.mi:focus{border-color:var(--acc)}
+.mi::placeholder{color:var(--text3)}
+.msel{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:8px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;cursor:pointer;width:100%}
+/* ALERTS */
+.astrip{padding:9px 13px;border-radius:var(--rs);font-size:12px;display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.as-w{background:var(--ybg);border:1px solid var(--ybrd);color:var(--yellow)}
+.as-d{background:var(--rbg);border:1px solid var(--rbrd);color:var(--red)}
+.as-i{background:var(--bbg);border:1px solid var(--bbrd);color:var(--blue)}
+.as-s{background:var(--gbg);border:1px solid var(--gbrd);color:var(--green)}
+/* TIMELINE */
+.tl{display:flex;flex-direction:column}
+.tli{display:flex;gap:12px;padding-bottom:15px}
+.tli:last-child{padding-bottom:0}
+.tll{display:flex;flex-direction:column;align-items:center}
+.tld{width:8px;height:8px;border-radius:50%;background:var(--acc);flex-shrink:0;margin-top:3px}
+.tlb{width:1px;flex:1;background:var(--border);margin-top:3px}
+.tli:last-child .tlb{display:none}
+.tlc{flex:1}
+.tlt{font-size:13px;font-weight:500}
+.tls{font-size:11px;color:var(--text3);margin-top:1px}
+/* COURSES */
+.cc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.cth{height:75px;display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--bg4)}
+.cb{padding:12px 13px}
+/* MISC */
+.wav{width:29px;height:29px;border-radius:50%;background:var(--bg4);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text2)}
+#toast{display:none;position:fixed;bottom:20px;right:20px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:10px 15px;font-size:13px;z-index:9999;box-shadow:0 4px 18px rgba(0,0,0,0.11);max-width:290px;color:var(--text)}
+#rpopup{display:none;position:fixed;bottom:20px;left:20px;z-index:9998;background:var(--bg2);border:1px solid var(--border2);border-radius:13px;width:320px;box-shadow:0 8px 32px rgba(0,0,0,0.13);overflow:hidden;animation:mn .3s ease}
+.tabs{display:flex;gap:2px;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.tab{padding:7px 13px;font-size:13px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;background:none;border-top:none;border-left:none;border-right:none;font-family:'DM Sans',sans-serif}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--acc);border-bottom-color:var(--acc);font-weight:500}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:10px}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.main{margin-left:0}.kg{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spin"></div><div style="font-size:13px;color:var(--text2)">Conectando ao Firebase...</div></div>
+
+<div class="aw" id="auth-screen" style="display:none">
+  <div class="ac">
+    <div class="alogo">
+      <div class="lic">E</div>
+      <div><span>EHS <em>Nexus</em> Hub</span><div style="font-size:9px;color:var(--text3);letter-spacing:.5px;margin-top:1px">EHS PET MANIA</div></div>
+    </div>
+
+    <div id="form-login">
+      <div class="atitle">Bem-vindo</div>
+      <div class="asub">Entre com suas credenciais</div>
+      <div id="lerr" class="aerr"></div>
+      <div class="fg"><label class="fl">E-mail</label><input class="fi" type="email" id="l-em" placeholder="seu@email.com"></div>
+      <div class="fg"><label class="fl">Senha</label><input class="fi" type="password" id="l-pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="bprim" id="btn-login" onclick="doLogin()">Entrar</button>
+      <div class="aswitch">Não tem conta? <button class="alink" onclick="showReg()">Criar conta</button></div>
+      <div style="text-align:center;margin-top:8px"><button class="alink" style="font-size:12px;color:var(--text3);font-weight:400" onclick="showReset()">Esqueci minha senha</button></div>
+    </div>
+
+    <div id="form-reg" style="display:none">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:16px">
+        <button onclick="showLogin()" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:17px;padding:0">←</button>
+        <div><div class="atitle" style="margin-bottom:0">Criar conta</div><div style="font-size:12px;color:var(--text2)">Preencha seus dados</div></div>
+      </div>
+      <div id="rerr" class="aerr"></div>
+      <div id="rpend" class="apend">⏳ Conta criada! Aguardando validação pelo administrador EHS. Você será notificado quando o acesso for liberado.</div>
+      <div id="rfields">
+        <div class="fg"><label class="fl">Nome completo</label><input class="fi" type="text" id="r-nm" placeholder="Seu nome completo"></div>
+        <div class="fg"><label class="fl">E-mail</label><input class="fi" type="email" id="r-em" placeholder="seu@email.com"></div>
+        <div class="fg"><label class="fl">Senha</label><input class="fi" type="password" id="r-pw" placeholder="Mínimo 6 caracteres"></div>
+        <div class="fg"><label class="fl">Perfil</label>
+          <select class="fi" id="r-rl">
+            <option value="ehs">EHS Team</option>
+            <option value="provider">Fornecedor</option>
+            <option value="guard">Segurança / Portaria</option>
+            <option value="director">Diretoria</option>
+          </select>
+        </div>
+        <button class="bprim" id="btn-reg" onclick="doRegister()">Criar minha conta</button>
+        
+      </div>
+
+    <div id="form-reset" style="display:none">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:16px">
+        <button onclick="showLogin()" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:17px;padding:0">←</button>
+        <div><div class="atitle" style="margin-bottom:0">Recuperar senha</div><div style="font-size:12px;color:var(--text2)">Enviaremos um link para o e-mail cadastrado</div></div>
+      </div>
+      <div id="resetok" class="apend">✅ E-mail enviado! Verifique sua caixa de entrada (e o spam).</div>
+      <div id="reseterr" class="aerr"></div>
+      <div id="resetfields">
+        <div class="fg"><label class="fl">E-mail cadastrado</label><input class="fi" type="email" id="reset-em" placeholder="seu@email.com" onkeydown="if(event.key==='Enter')doReset()"></div>
+        <button class="bprim" id="btn-reset" onclick="doReset()">Enviar link de recuperação</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="slogo">
+        <div class="lic">E</div>
+        <div><span>EHS <em>Nexus</em></span><div class="sbrand">EHS PET MANIA</div></div>
+      </div>
+      <div id="snav"></div>
+      <div class="sfoot">
+        <div class="ucard">
+          <div class="uav" id="uav">?</div>
+          <div><div class="uname" id="uname">—</div><div class="urole" id="urole">—</div></div>
+        </div>
+        <button class="logbtn" onclick="doLogout()">⬅ Sair</button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div><div class="ptitle" id="pgtit">Dashboard</div><div class="psub" id="pgsub">Visão geral</div></div>
+        <div class="tbr">
+          <div class="tbst"><div class="tbd"></div>Firebase conectado</div>
+          <div class="bellb" onclick="navigateTo('reminders')">🔔<div class="bellbdg" id="bellbdg">0</div></div>
+          <button class="btn btng" id="tb-btn" onclick="topbarAction()" style="display:none">+ Ação</button>
+        </div>
+      </div>
+      <div class="content" id="content"></div>
+    </main>
+  </div>
+</div>
+
+<div id="rpopup"></div>
+<div id="toast"></div>
+
+<!-- MODALS -->
+<div class="mov" id="m-prov"><div class="modal">
+  <div class="mtit">Convidar Fornecedor</div><div class="msub">Cadastre a empresa no sistema.</div>
+  <div class="mgrid">
+    <div class="mitem"><label class="ml">Razão Social</label><input class="mi" id="mp-n" placeholder="Nome da empresa"></div>
+    <div class="mitem"><label class="ml">CNPJ</label><input class="mi" id="mp-c" placeholder="00.000.000/0001-00"></div>
+    <div class="mitem"><label class="ml">Responsável</label><input class="mi" id="mp-r" placeholder="Nome completo"></div>
+    <div class="mitem"><label class="ml">E-mail</label><input class="mi" id="mp-e" type="email" placeholder="resp@empresa.com"></div>
+    <div class="mitem full"><label class="ml">Tipo de Serviço</label>
+      <select class="msel" id="mp-t"><option>Construção Civil</option><option>Elétrica</option><option>Mecânica Industrial</option><option>Limpeza e Conservação</option><option>TI e Tecnologia</option><option>Outros</option></select>
+    </div>
+  </div>
+  <div class="mfoot"><button class="btn" onclick="closeModal('m-prov')">Cancelar</button><button class="btn btng" onclick="saveProv()">Salvar</button></div>
+</div></div>
+
+<div class="mov" id="m-work"><div class="modal">
+  <div class="mtit">Cadastrar Trabalhador</div><div class="msub">Trabalhador vinculado a uma empresa fornecedora.</div>
+  <div class="mgrid">
+    <div class="mitem"><label class="ml">Nome Completo</label><input class="mi" id="mw-n" placeholder="Nome"></div>
+    <div class="mitem"><label class="ml">CPF / Documento</label><input class="mi" id="mw-d" placeholder="000.000.000-00"></div>
+    <div class="mitem full"><label class="ml">Empresa</label><input class="mi" id="mw-c" placeholder="Nome da empresa"></div>
+    <div class="mitem"><label class="ml">Função / Cargo</label><input class="mi" id="mw-r" placeholder="Ex: Eletricista"></div>
+    <div class="mitem"><label class="ml">Venc. Certificado EHS</label><input class="mi" type="date" id="mw-cert"></div>
+  </div>
+  <div class="mfoot"><button class="btn" onclick="closeModal('m-work')">Cancelar</button><button class="btn btng" onclick="saveWork()">Salvar</button></div>
+</div></div>
+
+<div class="mov" id="m-doc"><div class="modal">
+  <div class="mtit">Registrar Documento</div><div class="msub">Cole o link do arquivo no Google Drive.</div>
+  <div class="mgrid">
+    <div class="mitem full"><label class="ml">Documento</label>
+      <select class="msel" id="md-n"><option>Seguro de Responsabilidade Civil</option><option>Seguro de Vida Coletivo</option><option>Regularidade FGTS/INSS</option><option>Certidão Negativa Tributária</option><option>Regularidade Sindical</option><option>Política de SST Assinada</option><option>Outro</option></select>
+    </div>
+    <div class="mitem full"><label class="ml">Empresa</label><input class="mi" id="md-c" placeholder="Nome da empresa fornecedora"></div>
+    <div class="mitem"><label class="ml">Vencimento</label><input class="mi" type="date" id="md-e"></div>
+    <div class="mitem"><label class="ml">Status</label><select class="msel" id="md-s"><option value="review">Em Revisão</option><option value="approved">Aprovado</option></select></div>
+    <div class="mitem full"><label class="ml">Link Google Drive (PDF)</label><input class="mi" id="md-l" placeholder="https://drive.google.com/file/..."></div>
+  </div>
+  <div class="mfoot"><button class="btn" onclick="closeModal('m-doc')">Cancelar</button><button class="btn btng" onclick="saveDoc()">Salvar</button></div>
+</div></div>
+
+<div class="mov" id="m-pt"><div class="modal">
+  <div class="mtit">Nova Permissão de Trabalho</div><div class="msub">Aprovação EHS obrigatória antes do início.</div>
+  <div class="mgrid">
+    <div class="mitem full"><label class="ml">Tipo</label>
+      <select class="msel" id="mpt-t"><option>Trabalho em Altura (+1,80m)</option><option>Espaço Confinado</option><option>Trabalho Elétrico</option><option>Trabalho a Quente</option><option>Içamento de Cargas</option><option>Escavação</option><option>Permissão Geral</option></select>
+    </div>
+    <div class="mitem full"><label class="ml">Empresa</label><input class="mi" id="mpt-c" placeholder="Empresa responsável"></div>
+    <div class="mitem full"><label class="ml">Local / Área</label><input class="mi" id="mpt-a" placeholder="Ex: Galpão B, Setor 3"></div>
+    <div class="mitem"><label class="ml">Data</label><input class="mi" type="date" id="mpt-d"></div>
+    <div class="mitem"><label class="ml">Trabalhadores</label><input class="mi" type="number" id="mpt-w" placeholder="0" min="1"></div>
+    <div class="mitem full"><label class="ml">Descrição</label><textarea class="mi" id="mpt-desc" rows="2" placeholder="Descreva o trabalho..."></textarea></div>
+  </div>
+  <div class="mfoot"><button class="btn" onclick="closeModal('m-pt')">Cancelar</button><button class="btn btng" onclick="savePT()">Enviar para Aprovação</button></div>
+</div></div>
+
+<div class="mov" id="m-inc"><div class="modal">
+  <div class="mtit">Registrar Incidente / Hallazgo</div>
+  <div class="mgrid">
+    <div class="mitem full"><label class="ml">Tipo</label>
+      <select class="msel" id="mi-t"><option>Incidente com Lesão</option><option>Quase Acidente</option><option>Condição Insegura</option><option>Ato Inseguro</option><option>Hallazgo Positivo</option></select>
+    </div>
+    <div class="mitem"><label class="ml">Área / Local</label><input class="mi" id="mi-a" placeholder="Localização"></div>
+    <div class="mitem"><label class="ml">Empresa</label><input class="mi" id="mi-c" placeholder="Empresa envolvida"></div>
+    <div class="mitem full"><label class="ml">Descrição</label><textarea class="mi" id="mi-d" rows="3" placeholder="Descreva o ocorrido..."></textarea></div>
+    <div class="mitem full"><label class="ml">Link Evidência (Google Drive)</label><input class="mi" id="mi-l" placeholder="https://drive.google.com/..."></div>
+  </div>
+  <div class="mfoot"><button class="btn" onclick="closeModal('m-inc')">Cancelar</button><button class="btn btng" onclick="saveInc()">🚨 Registrar</button></div>
+</div></div>
+
+<div class="mov" id="m-sanc"><div class="modal">
+  <div class="mtit">Emitir Sanção</div><div class="msub">Registro permanente — não pode ser excluído.</div>
+  <div class="mgrid">
+    <div class="mitem full"><label class="ml">Empresa</label><input class="mi" id="ms-c" placeholder="Empresa a ser sancionada"></div>
+    <div class="mitem full"><label class="ml">Tipo</label>
+      <select class="msel" id="ms-t"><option value="yellow">🟡 Cartão Amarelo</option><option value="red">🔴 Cartão Vermelho</option></select>
+    </div>
+    <div class="mitem full"><label class="ml">Motivo</label><textarea class="mi" id="ms-r" rows="3" placeholder="Descreva o motivo..."></textarea></div>
+  </div>
+  <div class="mfoot"><button class="btn" onclick="closeModal('m-sanc')">Cancelar</button><button class="btn" style="background:var(--rbg);border-color:var(--rbrd);color:var(--red)" onclick="saveSanc()">Confirmar Sanção</button></div>
+</div></div>
+
+<script type="module">
+import{initializeApp}from'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
+import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile,sendPasswordResetEmail}from'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+import{getFirestore,doc,setDoc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,collection,query,where,serverTimestamp}from'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
+
+// Clear any stale auth session on first load
+if(sessionStorage.getItem('app_loaded')){
+  // not first load, keep session
+} else {
+  sessionStorage.setItem('app_loaded','1');
+}
+
+const fbapp=initializeApp({apiKey:"AIzaSyA-z8MyxfFwfMm41ivDJ-A_0g-eBJeSLyk",authDomain:"ehs-pet-mania.firebaseapp.com",projectId:"ehs-pet-mania",storageBucket:"ehs-pet-mania.firebasestorage.app",messagingSenderId:"1067975178576",appId:"1:1067975178576:web:eb4f634e8fa63a449dd455"});
+const auth=getAuth(fbapp);
+const db=getFirestore(fbapp);
+window._db=db; window._auth=auth;
+
+let CU=null,CR='ehs',CP='dashboard',seen=new Set();
+
+// ── UTILS ──────────────────────────────────────────────
+const $=id=>document.getElementById(id);
+const v=id=>($( id)?.value||'').trim();
+const hide=id=>{const e=$(id);if(e)e.style.display='none'};
+const show=(id,d='block')=>{const e=$(id);if(e)e.style.display=d};
+
+function toast(msg,ms=3000){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms)}
+function closeModal(id){$(id)?.classList.remove('open')}
+function showModal(id){$(id)?.classList.add('open')}
+window.closeModal=closeModal;
+
+document.addEventListener('click',e=>{if(e.target.classList.contains('mov'))e.target.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mov.open').forEach(m=>m.classList.remove('open'))});
+
+function du(s){if(!s)return 9999;const d=new Date(s);d.setHours(0,0,0,0);const n=new Date();n.setHours(0,0,0,0);return Math.round((d-n)/86400000)}
+function ds(days){return days<0?'red':days<=30?'yellow':'green'}
+function fd(s){if(!s)return'—';const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('pt-BR')}
+function ini(name){return(name||'?').split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase()}
+
+// ── AUTH ──────────────────────────────────────────────
+window.showReg=()=>{hide('form-login');show('form-reg');hide('rpend');show('rfields');$('rerr').style.display='none'};
+window.showLogin=()=>{hide('form-reg');show('form-login');$('lerr').style.display='none'};
+window.showReset=()=>{hide('form-login');hide('form-reg');show('form-reset');$('reseterr').style.display='none';$('resetok').style.display='none';show('resetfields')};
+window.doReset=async()=>{
+  const em=v('reset-em');
+  if(!em){showErr('reseterr','Informe seu e-mail.');return}
+  const btn=$('btn-reset');btn.disabled=true;btn.textContent='Enviando...';
+  try{
+    await sendPasswordResetEmail(auth,em);
+    hide('resetfields');show('resetok');
+    btn.disabled=false;btn.textContent='Enviar link de recuperação';
+  }catch(e){
+    btn.disabled=false;btn.textContent='Enviar link de recuperação';
+    showErr('reseterr','Não encontramos uma conta com este e-mail.');
+  }
+};
+
+window.doLogin=async()=>{
+  const em=v('l-em'),pw=v('l-pw');
+  if(!em||!pw){showErr('lerr','Preencha e-mail e senha.');return}
+  const btn=$('btn-login');btn.disabled=true;btn.textContent='Entrando...';
+  try{await signInWithEmailAndPassword(auth,em,pw)}
+  catch(e){btn.disabled=false;btn.textContent='Entrar';showErr('lerr','E-mail ou senha incorretos.')}
+};
+
+window.doRegister=async()=>{
+  const nm=v('r-nm'),em=v('r-em'),pw=v('r-pw'),rl=v('r-rl');
+  if(!nm||!em||!pw){showErr('rerr','Preencha todos os campos.');return}
+  if(pw.length<6){showErr('rerr','Senha mínima: 6 caracteres.');return}
+  const btn=$('btn-reg');btn.disabled=true;btn.textContent='Criando...';
+  try{
+    // 1. Create Firebase Auth account
+    const cred=await createUserWithEmailAndPassword(auth,em,pw);
+    await updateProfile(cred.user,{displayName:nm});
+
+    // 2. Wait for token to be ready
+    await cred.user.getIdToken(true);
+
+    // 3. Save profile — first EHS is always founder/approved, everyone else pending
+    const isFirst = rl==='ehs';  // first registration is always the founder
+    const status = isFirst ? 'approved' : 'pending';
+    await setDoc(doc(db,'users',cred.user.uid),{
+      name:nm, email:em, role:rl, status,
+      isFounder:isFirst, createdAt:serverTimestamp()
+    });
+
+    if(status==='pending'){
+      await signOut(auth);
+      btn.disabled=false; btn.textContent='Criar minha conta';
+      hide('rfields'); show('rpend');
+    } else {
+      // Founder — let onAuthStateChanged handle the app entry naturally
+      // It will read the profile we just saved and call enterApp()
+    }
+  }catch(e){
+    btn.disabled=false;btn.textContent='Criar minha conta';
+    if(e.code==='auth/email-already-in-use') showErr('rerr','E-mail já cadastrado. Tente fazer login.');
+    else if(e.code==='auth/network-request-failed') showErr('rerr','Sem conexão. Verifique sua internet.');
+    else if(e.code==='auth/weak-password') showErr('rerr','Senha muito fraca. Use pelo menos 6 caracteres.');
+    else showErr('rerr','Não foi possível criar a conta. Tente novamente.');
+    console.error(e.code, e.message);
+  }
+};
+
+window.doLogout=async()=>{await signOut(auth)};
+
+function showErr(id,msg){const e=$(id);e.textContent=msg;e.style.display='block'}
+
+onAuthStateChanged(auth,async user=>{
+  if(user){
+    try{
+      const snap=await getDoc(doc(db,'users',user.uid));
+      if(!snap.exists()){
+        await signOut(auth);
+        $('loading').style.display='none';
+        show('auth-screen','flex');
+        return;
+      }
+      const d=snap.data();
+      if(d.status==='pending'){
+        await signOut(auth);
+        $('loading').style.display='none';
+        show('auth-screen','flex');
+        showErr('lerr','Sua conta aguarda validação pelo administrador.');
+        return;
+      }
+      CU={uid:user.uid,...d};CR=d.role;
+      $('loading').style.display='none';
+      enterApp();
+    }catch(e){
+      // Any error — clear session and show login
+      await signOut(auth);
+      $('loading').style.display='none';
+      show('auth-screen','flex');
+    }
+  }else{
+    CU=null;
+    $('loading').style.display='none';
+    hide('app');
+    show('auth-screen','flex');
+  }
+});
+
+function enterApp(){
+  try{
+    hide('auth-screen');
+    show('app');
+    $('uav').textContent=ini(CU.name);
+    $('uname').textContent=CU.name;
+    $('urole').textContent={ehs:'EHS Team',provider:'Fornecedor',guard:'Portaria',director:'Diretoria'}[CU.role]||CU.role;
+    buildNav();
+    const firstPage=(navCfg[CR]||[])[0]?.id||'dashboard';
+    navigateTo(firstPage);
+    setTimeout(checkAlerts,1400);
+  }catch(err){
+    // If anything fails, show a reload button instead of blank screen
+    document.body.innerHTML=`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-family:sans-serif;background:#f4f6f8">
+      <div style="font-size:32px">⚠️</div>
+      <div style="font-size:16px;font-weight:600;color:#1a1d23">Erro ao carregar o sistema</div>
+      <div style="font-size:13px;color:#5a6270">${err.message}</div>
+      <button onclick="location.reload()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">Recarregar</button>
+    </div>`;
+  }
+}
+
+// ── NAV ──────────────────────────────────────────────
+const navCfg={
+  ehs:[
+    {id:'dashboard',l:'Dashboard',ic:'📊',s:'Visão Geral'},
+    {id:'analytics',l:'Analíticos',ic:'📈'},
+    {id:'providers',l:'Empresas',ic:'🏢',s:'Fornecedores'},
+    {id:'workers',l:'Trabalhadores',ic:'👷'},
+    {id:'documents',l:'Documentação',ic:'📋'},
+    {id:'permits',l:'Permissões de Trabalho',ic:'📝',s:'Operações'},
+    {id:'incidents',l:'Incidentes & Hallazgos',ic:'⚠️'},
+    {id:'sanctions',l:'Sanções',ic:'🚫'},
+    {id:'academy',l:'EHS Academy',ic:'🎓',s:'Treinamento'},
+    {id:'reminders',l:'Lembretes',ic:'🔔',s:'Sistema'},
+    {id:'users-mgmt',l:'Gestão de Usuários',ic:'👥'},
+    {id:'reports',l:'Relatórios',ic:'📑'},
+  ],
+  provider:[
+    {id:'prov-dash',l:'Meu Painel',ic:'🏠',s:'Minha Empresa'},
+    {id:'prov-docs',l:'Meus Documentos',ic:'📋'},
+    {id:'prov-workers',l:'Minha Equipe',ic:'👷'},
+    {id:'prov-permits',l:'Minhas PTs',ic:'📝',s:'Trabalhos'},
+    {id:'prov-academy',l:'Treinamentos',ic:'🎓',s:'Treinamento'},
+  ],
+  guard:[{id:'checkin',l:'Check-in / Check-out',ic:'🔍',s:'Portaria'}],
+  director:[{id:'exec-dash',l:'Dashboard Executivo',ic:'📊',s:'Executivo'}],
+};
+
+const pgTitles={
+  dashboard:['Dashboard EHS','Visão geral em tempo real'],analytics:['Analíticos EHS','Indicadores e tendências'],
+  providers:['Empresas Fornecedoras','Gestão de contratistas'],workers:['Trabalhadores','Cadastro de trabalhadores'],
+  documents:['Documentação','Semáforo de compliance'],permits:['Permissões de Trabalho','PTAR — controle digital'],
+  incidents:['Incidentes & Hallazgos','Registro e CAPA'],sanctions:['Sanções','Cartões e bloqueios'],
+  academy:['EHS Academy','Treinamentos e certificados'],reminders:['Lembretes & Alertas','Vencimentos próximos'],
+  'users-mgmt':['Gestão de Usuários','Validação e acesso'],reports:['Relatórios','Exportar dados'],
+  'prov-dash':['Meu Painel','Visão da minha empresa'],'prov-docs':['Meus Documentos','Status e uploads'],
+  'prov-workers':['Minha Equipe','Trabalhadores cadastrados'],'prov-permits':['Minhas PTs','Permissões'],
+  'prov-academy':['Treinamentos','Cursos e certificados'],checkin:['Check-in / Check-out','Validação de acesso'],
+  'exec-dash':['Dashboard Executivo','KPIs estratégicos'],
+};
+
+const tbActions={
+  dashboard:{l:'+ Convidar Fornecedor',m:'m-prov'},providers:{l:'+ Convidar Fornecedor',m:'m-prov'},
+  workers:{l:'+ Trabalhador',m:'m-work'},documents:{l:'+ Documento',m:'m-doc'},
+  permits:{l:'+ Nova PT',m:'m-pt'},incidents:{l:'🚨 Registrar',m:'m-inc'},sanctions:{l:'⚠ Emitir Sanção',m:'m-sanc'},
+};
+
+function buildNav(){
+  const nav=$('snav');nav.innerHTML='';
+  (navCfg[CR]||[]).forEach(item=>{
+    if(item.s)nav.innerHTML+=`<div class="nsec">${item.s}</div>`;
+    nav.innerHTML+=`<button class="ni" id="ni-${item.id}" onclick="navigateTo('${item.id}')"><span class="nic">${item.ic}</span><span>${item.l}</span><span class="nbdg" id="nb-${item.id}" style="display:none">0</span></button>`;
+  });
+}
+
+window.navigateTo=function(pg){
+  CP=pg;
+  document.querySelectorAll('.ni').forEach(e=>e.classList.remove('active'));
+  $('ni-'+pg)?.classList.add('active');
+  const t=pgTitles[pg]||[pg,''];
+  $('pgtit').textContent=t[0];$('pgsub').textContent=t[1];
+  const a=tbActions[pg];const btn=$('tb-btn');
+  if(a){btn.textContent=a.l;btn.style.display=''}else btn.style.display='none';
+  renderPage(pg);
+};
+window.topbarAction=()=>{const a=tbActions[CP];if(a)showModal(a.m)};
+
+// ── FIRESTORE ──────────────────────────────────────────
+async function getCol(name){const s=await getDocs(collection(db,name));return s.docs.map(d=>({id:d.id,...d.data()}))}
+async function addCol(name,data){return addDoc(collection(db,name),{...data,createdAt:serverTimestamp()})}
+async function upd(col,id,data){return updateDoc(doc(db,col,id),data)}
+window.upd=upd;
+
+// ── SAVE ACTIONS ──────────────────────────────────────
+window.saveProv=async()=>{
+  const n=v('mp-n'),c=v('mp-c'),r=v('mp-r'),e=v('mp-e'),t=v('mp-t');
+  if(!n||!c){toast('⚠ Preencha razão social e CNPJ');return}
+  await addCol('providers',{name:n,cnpj:c,responsible:r,email:e,type:t,status:'review',hh:0,workers:0,createdBy:CU.uid});
+  toast('✅ Fornecedor cadastrado!');closeModal('m-prov');if(CP==='providers')renderPage('providers');
+};
+window.saveWork=async()=>{
+  const n=v('mw-n'),d=v('mw-d'),c=v('mw-c'),r=v('mw-r'),cert=v('mw-cert');
+  if(!n||!c){toast('⚠ Preencha nome e empresa');return}
+  await addCol('workers',{name:n,doc:d,company:c,role:r,certExpiry:cert,status:'outside',createdBy:CU.uid});
+  toast('✅ Trabalhador cadastrado!');closeModal('m-work');if(CP==='workers')renderPage('workers');
+};
+window.saveDoc=async()=>{
+  const nm=v('md-n'),c=v('md-c'),e=v('md-e'),s=v('md-s'),l=v('md-l');
+  if(!c||!e){toast('⚠ Preencha empresa e vencimento');return}
+  const days=du(e);
+  await addCol('documents',{name:nm,company:c,exp:e,status:ds(days),approvalStatus:s,driveLink:l,days,createdBy:CU.uid});
+  toast('✅ Documento registrado!');closeModal('m-doc');if(CP==='documents')renderPage('documents');
+};
+window.savePT=async()=>{
+  const t=v('mpt-t'),c=v('mpt-c'),a=v('mpt-a'),d=v('mpt-d'),w=v('mpt-w'),desc=v('mpt-desc');
+  if(!c||!a){toast('⚠ Preencha empresa e área');return}
+  const id='PT-'+String(Date.now()).slice(-5);
+  await addCol('permits',{id,type:t,company:c,area:a,date:d,workers:parseInt(w)||1,desc,status:'review',createdBy:CU.uid});
+  toast('✅ PT enviada para aprovação!');closeModal('m-pt');if(CP==='permits')renderPage('permits');
+};
+window.saveInc=async()=>{
+  const t=v('mi-t'),a=v('mi-a'),c=v('mi-c'),d=v('mi-d'),l=v('mi-l');
+  if(!d){toast('⚠ Descreva o incidente');return}
+  const id='INC-'+String(Date.now()).slice(-4);
+  await addCol('incidents',{id,type:t,area:a,company:c,desc:d,driveLink:l,status:'open',severity:t.includes('Lesão')?'high':t.includes('Positivo')?'positive':'medium',createdBy:CU.uid});
+  toast('🚨 Incidente registrado!');closeModal('m-inc');if(CP==='incidents')renderPage('incidents');
+};
+window.saveSanc=async()=>{
+  const c=v('ms-c'),t=v('ms-t'),r=v('ms-r');
+  if(!c||!r){toast('⚠ Preencha empresa e motivo');return}
+  await addCol('sanctions',{company:c,type:t,reason:r,inspector:CU.name,date:new Date().toLocaleDateString('pt-BR'),createdBy:CU.uid});
+  toast('⚠ Sanção registrada.');closeModal('m-sanc');if(CP==='sanctions')renderPage('sanctions');
+};
+window.approveProv=async id=>{await upd('providers',id,{status:'approved'});toast('✅ Empresa aprovada!');renderPage('providers')};
+window.blockProv=async id=>{await upd('providers',id,{status:'blocked'});toast('Empresa bloqueada.');renderPage('providers')};
+window.approveDoc=async id=>{await upd('documents',id,{approvalStatus:'approved'});toast('✅ Documento aprovado!');renderPage('documents')};
+window.rejectDoc=async id=>{await upd('documents',id,{approvalStatus:'rejected',status:'red'});toast('Documento rejeitado.');renderPage('documents')};
+window.approvePT=async id=>{await upd('permits',id,{status:'approved'});toast('✅ PT aprovada!');renderPage('permits')};
+window.rejectPT=async id=>{await upd('permits',id,{status:'rejected'});toast('PT rejeitada.');renderPage('permits')};
+window.closePT=async id=>{await upd('permits',id,{status:'closed'});toast('PT encerrada.');renderPage('permits')};
+window.incCapa=async id=>{await upd('incidents',id,{status:'capa'});toast('→ CAPA iniciada');renderPage('incidents')};
+window.incClose=async id=>{await upd('incidents',id,{status:'closed'});toast('Incidente fechado');renderPage('incidents')};
+window.approveUser=async uid=>{await updateDoc(doc(db,'users',uid),{status:'approved'});toast('✅ Usuário aprovado!');renderPage('users-mgmt')};
+window.rejectUser=async uid=>{await deleteDoc(doc(db,'users',uid));toast('Usuário removido.');renderPage('users-mgmt')};
+window.checkin=async id=>{await upd('workers',id,{status:'inside'});toast('▲ Check-in registrado!');renderPage('workers')};
+window.checkout=async id=>{await upd('workers',id,{status:'outside'});toast('▽ Check-out registrado.');renderPage('workers')};
+
+// ── ALERTS ────────────────────────────────────────────
+async function computeAlerts(){
+  const alerts=[];
+  const[docs,workers]=await Promise.all([getCol('documents'),getCol('workers')]);
+  docs.forEach(d=>{
+    const days=du(d.exp);
+    if(days<=0)alerts.push({id:'d'+d.id,lv:'critical',ic:'🔴',t:'VENCIDO',m:d.name+' — '+d.company,days});
+    else if(days<=2)alerts.push({id:'d'+d.id,lv:'critical',ic:'🚨',t:'Vence em '+days+'d!',m:d.name+' — '+d.company,days});
+    else if(days<=7)alerts.push({id:'d'+d.id,lv:'urgent',ic:'⚠️',t:'Vence em '+days+' dias',m:d.name+' — '+d.company,days,tp:'document'});
+    else if(days<=30)alerts.push({id:'d'+d.id,lv:'warning',ic:'🟡',t:'Vence em '+days+' dias',m:d.name+' — '+d.company,days,tp:'document'});
+  });
+  workers.forEach(w=>{
+    const days=du(w.certExpiry);
+    if(days<=0)alerts.push({id:'w'+w.id,lv:'critical',ic:'🔴',t:'Cert. VENCIDO',m:w.name+' — '+w.company,days,tp:'cert'});
+    else if(days<=7)alerts.push({id:'w'+w.id,lv:'urgent',ic:'⚠️',t:'Cert. vence em '+days+'d',m:w.name+' — '+(w.company||''),days,tp:'cert'});
+    else if(days<=30)alerts.push({id:'w'+w.id,lv:'warning',ic:'🟡',t:'Cert. vence em '+days+'d',m:w.name+' — '+(w.company||''),days,tp:'cert'});
+  });
+  alerts.sort((a,b)=>a.days-b.days);
+  return alerts;
+}
+
+async function checkAlerts(){
+  if(CR!=='ehs'&&CR!=='director')return;
+  const alerts=await computeAlerts();
+  const cnt=alerts.length;
+  const bdg=$('bellbdg');
+  if(bdg){bdg.textContent=cnt;bdg.style.display=cnt>0?'flex':'none'}
+  const newOnes=alerts.filter(a=>(a.lv==='critical'||a.lv==='urgent')&&!seen.has(a.id));
+  if(newOnes.length>0){newOnes.forEach(a=>seen.add(a.id));showAlertPopup(newOnes)}
+}
+
+function showAlertPopup(alerts){
+  const pp=$('rpopup');
+  const crit=alerts.filter(a=>a.lv==='critical');
+  const hc=crit.length>0?'#dc2626':'#d97706';const hb=crit.length>0?'#fef2f2':'#fffbeb';
+  pp.innerHTML=`<div style="background:${hb};padding:12px 14px;border-bottom:1px solid rgba(0,0,0,0.07);display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">${crit.length>0?'🚨':'⚠️'}</span>
+    <div><div style="font-size:13px;font-weight:600;color:${hc}">${alerts.length} alerta${alerts.length>1?'s':''} de vencimento</div><div style="font-size:11px;color:#6b7280">${crit.length} crítico${crit.length!==1?'s':''}</div></div></div>
+    <button onclick="$('rpopup').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:14px;color:#9ca3af">✕</button></div>
+  <div style="max-height:190px;overflow-y:auto">
+    ${alerts.slice(0,6).map(a=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid rgba(0,0,0,0.04)"><span>${a.ic}</span>
+    <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.t}</div>
+    <div style="font-size:11px;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.m}</div></div>
+    <span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:9px;background:${a.lv==='critical'?'#fef2f2':'#fffbeb'};color:${a.lv==='critical'?'#dc2626':'#d97706'};white-space:nowrap">${a.days<=0?'VENC.':a.days+'d'}</span></div>`).join('')}
+  </div>
+  <div style="padding:9px 14px;display:flex;gap:7px">
+    <button onclick="navigateTo('reminders');$('rpopup').style.display='none'" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:5px;padding:7px;font-size:12px;font-weight:600;cursor:pointer">Ver todos</button>
+    <button onclick="$('rpopup').style.display='none'" style="background:#f3f4f6;color:#6b7280;border:none;border-radius:5px;padding:7px 11px;font-size:12px;cursor:pointer">Fechar</button>
+  </div>`;
+  pp.style.display='block';
+  setTimeout(()=>pp.style.display='none',14000);
+}
+setInterval(checkAlerts,5*60*1000);
+
+// ── STATUS HELPERS ────────────────────────────────────
+function pbdg(s){const m={approved:`<span class="badge bg"><span class="dot dg"></span>Aprovado</span>`,warning:`<span class="badge by"><span class="dot dy"></span>Atenção</span>`,review:`<span class="badge bb"><span class="dot db"></span>Em Revisão</span>`,blocked:`<span class="badge br"><span class="dot dr"></span>Bloqueado</span>`};return m[s]||`<span class="badge bgr">${s}</span>`}
+function dbdg(s,d){if(s==='green')return`<span class="badge bg">🟢 Vigente (${d}d)</span>`;if(s==='yellow')return`<span class="badge by">🟡 Vence em ${d}d</span>`;return`<span class="badge br">🔴 Vencido ${Math.abs(d)}d</span>`}
+function ptbdg(s){const m={review:`<span class="badge by">Aguardando</span>`,approved:`<span class="badge bb">Aprovada</span>`,active:`<span class="badge bg">Em Execução</span>`,closed:`<span class="badge bgr">Encerrada</span>`,rejected:`<span class="badge br">Rejeitada</span>`};return m[s]||s}
+function ibdg(s){const m={open:`<span class="badge br">Aberto</span>`,capa:`<span class="badge by">Em CAPA</span>`,closed:`<span class="badge bgr">Fechado</span>`};return m[s]||s}
+
+// ── PAGE RENDER ───────────────────────────────────────
+const pgMap={dashboard:pgDash,analytics:pgAnalytics,providers:pgProviders,workers:pgWorkers,documents:pgDocs,permits:pgPermits,incidents:pgIncidents,sanctions:pgSanctions,academy:pgAcademy,reminders:pgReminders,'users-mgmt':pgUsersMgmt,reports:pgReports,'prov-dash':pgProvDash,'prov-docs':pgProvDocs,'prov-workers':pgProvWorkers,'prov-permits':pgProvPermits,'prov-academy':pgProvAcademy,checkin:pgCheckin,'exec-dash':pgExecDash,'exec-reports':pgReports};
+
+async function renderPage(pg){
+  const c=$('content');
+  c.innerHTML=`<div style="display:flex;align-items:center;gap:9px;padding:18px 0;color:var(--text2)"><div class="spin" style="width:18px;height:18px;border-width:2px"></div>Carregando...</div>`;
+  try{const fn=pgMap[pg];c.innerHTML=fn?await fn():`<div style="text-align:center;padding:48px;color:var(--text3)"><div style="font-size:36px">🚧</div><div style="font-size:14px;font-weight:500;margin-top:10px">Em desenvolvimento</div></div>`}
+  catch(e){c.innerHTML=`<div class="astrip as-d">Não foi possível carregar esta página. Tente novamente.</div>`;console.error(e)}
+}
+
+// ════════════ PAGES ═══════════════════════════════════
+
+async function pgDash(){
+  const[provs,works,docs,perms,incs]=await Promise.all([getCol('providers'),getCol('workers'),getCol('documents'),getCol('permits'),getCol('incidents')]);
+  const appr=provs.filter(p=>p.status==='approved').length;
+  const blkd=provs.filter(p=>p.status==='blocked').length;
+  const ins=works.filter(w=>w.status==='inside').length;
+  const rd=docs.filter(d=>d.status==='red').length;
+  const yw=docs.filter(d=>d.status==='yellow').length;
+  const oi=incs.filter(i=>i.status==='open').length;
+  const aPerms=perms.filter(p=>p.status==='active'||p.status==='approved');
+  return`<div class="kg">
+    <div class="kc"><div class="kl">Empresas Ativas</div><div class="kv" style="color:var(--green)">${appr}</div><div class="kd">${blkd} bloqueada${blkd!==1?'s':''}</div></div>
+    <div class="kc"><div class="kl">Na Planta Agora</div><div class="kv">${ins}</div><div class="kd">de ${works.length} cadastrados</div></div>
+    <div class="kc"><div class="kl">Docs Vencidos/Alerta</div><div class="kv" style="color:${rd>0?'var(--red)':'var(--yellow)'}">${rd}/${yw}</div><div class="kd">vencidos / próximos</div></div>
+    <div class="kc"><div class="kl">Incidentes Abertos</div><div class="kv" style="color:${oi>0?'var(--red)':'var(--green)'}">${oi}</div><div class="kd">aguardando ação</div></div>
+  </div>
+  ${rd>0?`<div class="astrip as-d" style="margin-bottom:12px">🔴 ${rd} documento${rd>1?'s':''} vencido${rd>1?'s':''} — verifique a documentação!</div>`:''}
+  ${yw>0?`<div class="astrip as-w" style="margin-bottom:12px">🟡 ${yw} documento${yw>1?'s':''} vencendo em menos de 30 dias</div>`:''}
+  <div class="g2">
+    <div class="card">
+      <div class="chdr"><div><div class="ctit">Compliance Geral</div></div></div>
+      ${provs.length===0?`<div style="color:var(--text3);font-size:13px">Nenhuma empresa cadastrada ainda.</div>`:provs.map(p=>{
+        const pd=docs.filter(d=>d.company===p.name);const ok=pd.filter(d=>d.status==='green').length;const tot=pd.length||1;const sc=Math.round(ok/tot*100);
+        return`<div style="display:flex;align-items:center;gap:9px;margin-bottom:10px"><div style="flex:1"><div style="font-size:12px;font-weight:500;margin-bottom:3px">${p.name}</div><div class="pw"><div class="pb" style="background:${sc>=80?'var(--green)':sc>=50?'var(--yellow)':'var(--red)'};width:${sc}%"></div></div></div><span style="font-size:12px;font-weight:600;width:30px;text-align:right;color:${sc>=80?'var(--green)':sc>=50?'var(--yellow)':'var(--red)'}">${sc}%</span>${pbdg(p.status)}</div>`;}).join('')}
+    </div>
+    <div class="card">
+      <div class="chdr"><div class="ctit">PTs Ativas</div><button class="bx" onclick="navigateTo('permits')">Ver todas</button></div>
+      ${aPerms.length===0?`<div style="color:var(--text3);font-size:13px">Nenhuma PT ativa.</div>`:aPerms.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:12px;font-weight:500">${p.type}</div><div style="font-size:11px;color:var(--text2)">${p.company} · ${p.area||'—'}</div></div>${ptbdg(p.status)}</div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="chdr"><div class="ctit">Incidentes Recentes</div><button class="bx" onclick="navigateTo('incidents')">Ver todos</button></div>
+      ${incs.length===0?`<div style="color:var(--text3);font-size:13px">Nenhum incidente registrado.</div>`:incs.slice(0,4).map(i=>`<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:15px">${i.severity==='positive'?'✅':i.severity==='high'?'🔴':'🟡'}</span><div style="flex:1"><div style="font-size:12px;font-weight:500">${i.type} — ${i.area||'—'}</div><div style="font-size:11px;color:var(--text2);margin-top:1px">${(i.desc||'').substring(0,60)}${(i.desc||'').length>60?'...':''}</div></div>${ibdg(i.status)}</div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="chdr"><div class="ctit">Documentos Críticos</div><button class="bx" onclick="navigateTo('documents')">Ver todos</button></div>
+      ${docs.filter(d=>d.status!=='green').length===0?`<div class="astrip as-s">✅ Todos os documentos em dia!</div>`:docs.filter(d=>d.status!=='green').slice(0,5).map(d=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><div><div style="font-size:12px;font-weight:500">${d.name}</div><div style="font-size:11px;color:var(--text2)">${d.company}</div></div>${dbdg(d.status,d.days)}</div>`).join('')}
+    </div>
+  </div>`;
+}
+
+async function pgAnalytics(){
+  const[provs,docs,incs,works]=await Promise.all([getCol('providers'),getCol('documents'),getCol('incidents'),getCol('workers')]);
+  const totalHH=provs.reduce((s,p)=>s+(parseInt(p.hh)||0),0);
+  const compPct=docs.length?Math.round(docs.filter(d=>d.status==='green').length/docs.length*100):0;
+  return`<div class="kg">
+    <div class="kc"><div class="kl">Compliance Geral</div><div class="kv" style="color:var(--green)">${compPct}%</div></div>
+    <div class="kc"><div class="kl">HH Acumuladas</div><div class="kv">${totalHH.toLocaleString('pt-BR')}</div></div>
+    <div class="kc"><div class="kl">Total Trabalhadores</div><div class="kv">${works.length}</div></div>
+    <div class="kc"><div class="kl">Fornecedores</div><div class="kv">${provs.length}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ctit" style="margin-bottom:13px">Incidentes por Tipo</div>
+      ${['Condição Insegura','Ato Inseguro','Quase Acidente','Hallazgo Positivo','Incidente com Lesão'].map(t=>{
+        const n=incs.filter(i=>i.type===t).length;const c=t.includes('Positivo')?'var(--green)':t.includes('Lesão')?'var(--red)':'var(--yellow)';
+        return`<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px"><span>${t}</span><span style="font-weight:600;color:${c}">${n}</span></div><div class="pw"><div class="pb" style="background:${c};width:${Math.min(n*25,100)}%"></div></div></div>`;
+      }).join('')}
+    </div>
+    <div class="card"><div class="ctit" style="margin-bottom:13px">Status Documental</div>
+      ${[{l:'🟢 Vigentes',s:'green',c:'var(--green)'},{l:'🟡 Alertas',s:'yellow',c:'var(--yellow)'},{l:'🔴 Vencidos',s:'red',c:'var(--red)'}].map(r=>{
+        const n=docs.filter(d=>d.status===r.s).length;
+        return`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">${r.l}</span><span style="font-size:20px;font-weight:700;color:${r.c}">${n}</span></div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+async function pgProviders(){
+  const rows=await getCol('providers');
+  return`<div style="display:flex;gap:9px;margin-bottom:13px"><input class="mi" placeholder="🔍 Buscar empresa..." style="flex:1;padding:7px 11px" oninput="filterT(this.value,'ptbl')"></div>
+  <div class="card"><div class="tw"><table id="ptbl">
+    <thead><tr><th>Empresa</th><th>CNPJ</th><th>Tipo</th><th>Status</th><th>Ações</th></tr></thead>
+    <tbody>${rows.length===0?`<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:22px">Nenhuma empresa cadastrada. Clique em "+ Convidar Fornecedor".</td></tr>`:
+      rows.map(p=>`<tr><td><div style="font-weight:500">${p.name}</div><div style="font-size:11px;color:var(--text2)">${p.responsible||'—'} · ${p.email||'—'}</div></td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px">${p.cnpj||'—'}</td><td><span class="badge bgr">${p.type||'—'}</span></td><td>${pbdg(p.status||'review')}</td>
+      <td><div style="display:flex;gap:4px"><button class="bx ok" onclick="approveProv('${p.id}')">✓</button><button class="bx no" onclick="blockProv('${p.id}')">Bloquear</button></div></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+async function pgWorkers(){
+  const rows=await getCol('workers');
+  return`<div style="display:flex;gap:9px;margin-bottom:13px"><input class="mi" placeholder="🔍 Buscar trabalhador..." style="flex:1;padding:7px 11px" oninput="filterT(this.value,'wtbl')"></div>
+  <div class="card"><div class="tw"><table id="wtbl">
+    <thead><tr><th>Trabalhador</th><th>Empresa</th><th>Função</th><th>Certificado EHS</th><th>Status</th><th>Ações</th></tr></thead>
+    <tbody>${rows.length===0?`<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:22px">Nenhum trabalhador cadastrado.</td></tr>`:
+      rows.map(w=>{const d=du(w.certExpiry);const cs=ds(d);return`<tr>
+        <td><div style="display:flex;align-items:center;gap:8px"><div class="wav">${ini(w.name)}</div><div><div style="font-weight:500">${w.name}</div><div style="font-size:11px;color:var(--text3)">${w.doc||'—'}</div></div></div></td>
+        <td style="font-size:12px">${w.company||'—'}</td><td style="font-size:12px">${w.role||'—'}</td>
+        <td>${w.certExpiry?dbdg(cs,d):'<span class="badge bgr">Sem cert.</span>'}</td>
+        <td>${w.status==='inside'?'<span class="badge bg">Na planta</span>':w.status==='blocked'?'<span class="badge br">Bloqueado</span>':'<span class="badge bgr">Fora</span>'}</td>
+        <td><div style="display:flex;gap:4px"><button class="bx ok" onclick="checkin('${w.id}')">▲ Entrada</button><button class="bx" onclick="checkout('${w.id}')">▽ Saída</button></div></td></tr>`;}).join('')}
+    </tbody></table></div></div>`;
+}
+
+async function pgDocs(){
+  const rows=await getCol('documents');
+  const gn=rows.filter(d=>d.status==='green').length,yn=rows.filter(d=>d.status==='yellow').length,rn=rows.filter(d=>d.status==='red').length;
+  return`<div class="g3" style="margin-bottom:13px">
+    <div class="kc" style="border-top:3px solid var(--green)"><div class="kl">🟢 Vigentes</div><div class="kv" style="color:var(--green)">${gn}</div></div>
+    <div class="kc" style="border-top:3px solid var(--yellow)"><div class="kl">🟡 Alertas</div><div class="kv" style="color:var(--yellow)">${yn}</div></div>
+    <div class="kc" style="border-top:3px solid var(--red)"><div class="kl">🔴 Vencidos</div><div class="kv" style="color:var(--red)">${rn}</div></div>
+  </div>
+  <div class="dg2">${rows.length===0?`<div style="color:var(--text3);font-size:13px;padding:10px">Nenhum documento registrado. Clique em "+ Documento".</div>`:
+    rows.map(d=>`<div class="dc ${d.status}">
+      <div style="font-size:13px;font-weight:500">${d.name}</div>
+      <div style="font-size:11px;color:var(--text2)">📁 ${d.company}</div>
+      <div style="font-size:11px;color:var(--text2)">Venc: ${fd(d.exp)}</div>
+      ${dbdg(d.status,d.days)}
+      <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap">
+        ${d.driveLink?`<a href="${d.driveLink}" target="_blank" class="bx">📎 Ver PDF</a>`:''}
+        ${d.approvalStatus==='review'?`<button class="bx ok" onclick="approveDoc('${d.id}')">✓ Aprovar</button><button class="bx no" onclick="rejectDoc('${d.id}')">✕ Rejeitar</button>`:''}
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+async function pgPermits(){
+  const rows=await getCol('permits');
+  return`<div class="kg" style="margin-bottom:13px">
+    <div class="kc"><div class="kl">Em Revisão</div><div class="kv" style="color:var(--yellow)">${rows.filter(p=>p.status==='review').length}</div></div>
+    <div class="kc"><div class="kl">Aprovadas</div><div class="kv" style="color:var(--blue)">${rows.filter(p=>p.status==='approved').length}</div></div>
+    <div class="kc"><div class="kl">Em Execução</div><div class="kv" style="color:var(--green)">${rows.filter(p=>p.status==='active').length}</div></div>
+    <div class="kc"><div class="kl">Encerradas</div><div class="kv">${rows.filter(p=>p.status==='closed').length}</div></div>
+  </div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>ID</th><th>Tipo</th><th>Empresa</th><th>Área</th><th>Data</th><th>Status</th><th>Ações</th></tr></thead>
+    <tbody>${rows.length===0?`<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:22px">Nenhuma PT registrada.</td></tr>`:
+      rows.map(p=>`<tr><td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2)">${p.id||'—'}</td>
+      <td style="font-weight:500;font-size:12px">${p.type}</td><td style="font-size:12px">${p.company}</td>
+      <td style="font-size:12px">${p.area||'—'}</td><td style="font-size:12px;color:var(--text2)">${fd(p.date)}</td>
+      <td>${ptbdg(p.status)}</td>
+      <td><div style="display:flex;gap:4px">
+        ${p.status==='review'?`<button class="bx ok" onclick="approvePT('${p.id}')">✓</button><button class="bx no" onclick="rejectPT('${p.id}')">✕</button>`:''}
+        ${p.status==='approved'?`<button class="bx ok" onclick="closePT('${p.id}')">Encerrar</button>`:''}
+      </div></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+async function pgIncidents(){
+  const rows=await getCol('incidents');
+  return`<div class="kg" style="margin-bottom:13px">
+    <div class="kc"><div class="kl">Abertos</div><div class="kv" style="color:var(--red)">${rows.filter(i=>i.status==='open').length}</div></div>
+    <div class="kc"><div class="kl">Em CAPA</div><div class="kv" style="color:var(--yellow)">${rows.filter(i=>i.status==='capa').length}</div></div>
+    <div class="kc"><div class="kl">Fechados</div><div class="kv" style="color:var(--green)">${rows.filter(i=>i.status==='closed').length}</div></div>
+    <div class="kc"><div class="kl">Total</div><div class="kv">${rows.length}</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    ${rows.length===0?`<div class="astrip as-s">✅ Nenhum incidente registrado.</div>`:
+      rows.map(i=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;gap:11px;align-items:flex-start">
+        <span style="font-size:17px">${i.severity==='positive'?'✅':i.severity==='high'?'🔴':'🟡'}</span>
+        <div style="flex:1"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span style="font-size:13px;font-weight:500">${i.type} — ${i.area||'—'}</span>${ibdg(i.status)}<span class="badge bgr" style="font-size:10px">${i.id}</span></div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">${i.desc||'—'}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">${i.company||'—'}</div>
+        ${i.driveLink?`<a href="${i.driveLink}" target="_blank" class="bx" style="display:inline-block;margin-top:5px">📎 Evidência</a>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          ${i.status==='open'?`<button class="bx ok" onclick="incCapa('${i.id}')">→ CAPA</button>`:''}
+          ${i.status==='capa'?`<button class="bx ok" onclick="incClose('${i.id}')">✓ Fechar</button>`:''}
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+async function pgSanctions(){
+  const rows=await getCol('sanctions');
+  return`<div class="astrip as-i" style="margin-bottom:13px">ℹ Regra: 3 cartões amarelos em 6 meses = bloqueio automático.</div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>Empresa</th><th>Tipo</th><th>Motivo</th><th>Inspector</th><th>Data</th></tr></thead>
+    <tbody>${rows.length===0?`<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:22px">Nenhuma sanção registrada.</td></tr>`:
+      rows.map(s=>`<tr><td style="font-weight:500">${s.company}</td>
+      <td>${s.type==='yellow'?'<span class="badge by">🟡 Amarelo</span>':'<span class="badge br">🔴 Vermelho</span>'}</td>
+      <td style="font-size:12px;max-width:200px">${s.reason||'—'}</td>
+      <td style="font-size:12px">${s.inspector||'—'}</td>
+      <td style="font-size:12px;color:var(--text2)">${s.date||'—'}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+async function pgAcademy(){
+  const courses=[
+    {nm:'Integração Geral EHS',ic:'🏭',dur:120,ms:80,cat:'Obrigatório'},
+    {nm:'Trabalho em Altura NR-35',ic:'🪜',dur:240,ms:85,cat:'Específico'},
+    {nm:'Espaços Confinados NR-33',ic:'🕳️',dur:180,ms:85,cat:'Específico'},
+    {nm:'Trabalho Elétrico NR-10',ic:'⚡',dur:300,ms:90,cat:'Específico'},
+    {nm:'Primeiros Socorros',ic:'🩺',dur:90,ms:75,cat:'Recomendado'},
+    {nm:'Resposta a Emergências',ic:'🚨',dur:60,ms:80,cat:'Obrigatório'},
+  ];
+  return`<div class="astrip as-i" style="margin-bottom:13px">📅 Recertificação automática notificada no dia 335 (30 dias antes do vencimento em 365 dias).</div>
+  <div class="g3">${courses.map(c=>`<div class="cc"><div class="cth">${c.ic}</div><div class="cb">
+    <div style="font-size:13px;font-weight:600;margin-bottom:4px">${c.nm}</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:7px">⏱ ${c.dur} min · Nota mín: ${c.ms}%</div>
+    <span class="badge ${c.cat==='Obrigatório'?'br':c.cat==='Específico'?'by':'bb'}">${c.cat}</span>
+  </div></div>`).join('')}</div>`;
+}
+
+async function pgReminders(){
+  const alerts=await computeAlerts();
+  const crit=alerts.filter(a=>a.lv==='critical'),urg=alerts.filter(a=>a.lv==='urgent'),warn=alerts.filter(a=>a.lv==='warning');
+  const lc={critical:'var(--red)',urgent:'var(--yellow)',warning:'#a16207'};
+  const lb={critical:'var(--rbg)',urgent:'var(--ybg)',warning:'#fefce8'};
+  const ll={critical:'var(--rbrd)',urgent:'var(--ybrd)',warning:'rgba(161,98,7,0.2)'};
+  return`<div class="kg" style="margin-bottom:17px">
+    <div class="kc" style="border-top:3px solid var(--red)"><div class="kl">🔴 Críticos</div><div class="kv" style="color:var(--red)">${crit.length}</div></div>
+    <div class="kc" style="border-top:3px solid var(--yellow)"><div class="kl">⚠️ Urgentes ≤7d</div><div class="kv" style="color:var(--yellow)">${urg.length}</div></div>
+    <div class="kc" style="border-top:3px solid #d97706"><div class="kl">🟡 Atenção ≤30d</div><div class="kv" style="color:#a16207">${warn.length}</div></div>
+    <div class="kc"><div class="kl">Total</div><div class="kv">${alerts.length}</div></div>
+  </div>
+  ${alerts.length===0?`<div style="text-align:center;padding:48px"><div style="font-size:40px;margin-bottom:10px">✅</div><div style="font-size:15px;font-weight:600;color:var(--green)">Tudo em dia!</div><div style="font-size:13px;color:var(--text2);margin-top:4px">Nenhum vencimento próximo.</div></div>`:
+    `<div style="display:flex;flex-direction:column;gap:7px">${alerts.map(a=>`
+      <div style="display:flex;align-items:center;gap:11px;padding:12px 14px;background:${lb[a.lv]};border:1px solid ${ll[a.lv]};border-left:4px solid ${lc[a.lv]};border-radius:var(--rs)">
+        <span style="font-size:17px">${a.ic}</span>
+        <div style="flex:1"><div style="font-size:13px;font-weight:600">${a.t}</div><div style="font-size:12px;color:var(--text2);margin-top:1px">${a.m}</div></div>
+        <span style="font-size:19px;font-weight:700;color:${lc[a.lv]}">${a.days<=0?Math.abs(a.days)+'d':a.days+'d'}</span>
+      </div>`).join('')}</div>`}
+  <div style="margin-top:16px;padding:13px 14px;background:var(--bg3);border-radius:var(--r);font-size:12px;color:var(--text2);line-height:1.7">
+    <strong style="color:var(--text)">🔔 Regras de lembretes:</strong><br>
+    • ≤30 dias → alerta amarelo no painel · ≤7 dias → popup automático ao entrar · Vencido → alerta crítico
+  </div>`;
+}
+
+async function pgUsersMgmt(){
+  const snap=await getDocs(collection(db,'users'));
+  const users=snap.docs.map(d=>({uid:d.id,...d.data()}));
+  const pend=users.filter(u=>u.status==='pending'),appr=users.filter(u=>u.status==='approved');
+  return`${pend.length>0?`<div class="astrip as-w" style="margin-bottom:13px">⏳ ${pend.length} usuário(s) aguardando validação</div>`:''} 
+  ${pend.length>0?`<div class="card" style="margin-bottom:13px"><div class="ctit" style="margin-bottom:11px">⏳ Aguardando Aprovação</div>
+    ${pend.map(u=>`<div style="display:flex;align-items:center;gap:11px;padding:10px;background:var(--ybg);border:1px solid var(--ybrd);border-radius:var(--rs);margin-bottom:7px">
+      <div class="wav" style="background:var(--ybg);color:var(--yellow);border-color:var(--ybrd)">${ini(u.name)}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${u.name}</div><div style="font-size:11px;color:var(--text2)">${u.email} · ${u.role}</div></div>
+      <button class="bx ok" onclick="approveUser('${u.uid}')">✓ Aprovar</button>
+      <button class="bx no" onclick="rejectUser('${u.uid}')">✕ Recusar</button>
+    </div>`).join('')}
+  </div>`:''}
+  <div class="card"><div class="ctit" style="margin-bottom:11px">Usuários Ativos</div>
+    <table><thead><tr><th>Usuário</th><th>E-mail</th><th>Perfil</th><th>Status</th></tr></thead>
+    <tbody>${appr.length===0?`<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:16px">Nenhum usuário ativo.</td></tr>`:
+      appr.map(u=>`<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="wav">${ini(u.name)}</div><div style="font-weight:500">${u.name}${u.isFounder?'<span class="badge bg" style="margin-left:6px;font-size:10px">Fundador</span>':''}</div></div></td>
+      <td style="font-size:12px;color:var(--text2)">${u.email}</td>
+      <td><span class="badge bgr">${{ehs:'EHS Team',provider:'Fornecedor',guard:'Portaria',director:'Diretoria'}[u.role]||u.role}</span></td>
+      <td><span class="badge bg">✓ Ativo</span></td></tr>`).join('')}
+    </tbody></table>
+  </div>`;
+}
+
+async function pgReports(){
+  const reps=[{ic:'🏢',nm:'Empresas e Documentação',dc:'Status completo'},{ic:'👷',nm:'Trabalhadores',dc:'Certificados e vencimentos'},{ic:'📝',nm:'Permissões de Trabalho',dc:'PTs por período'},{ic:'⚠️',nm:'Incidentes',dc:'Indicadores de segurança'},{ic:'🎓',nm:'Compliance da Academia',dc:'Cursos e certificados'},{ic:'🚫',nm:'Sanções',dc:'Cartões emitidos'},{ic:'🔔',nm:'Vencimentos 60 dias',dc:'Documentos e certificados'}];
+  return`<div class="g2">${reps.map(r=>`<div class="card" style="display:flex;align-items:center;gap:13px;cursor:pointer" onclick="toast('📊 Exportando: ${r.nm}...')"><div style="font-size:24px">${r.ic}</div><div style="flex:1"><div style="font-size:13px;font-weight:600">${r.nm}</div><div style="font-size:12px;color:var(--text2);margin-top:1px">${r.dc}</div></div><div style="display:flex;gap:5px"><button class="bx" onclick="event.stopPropagation();toast('PDF gerado!')">PDF</button><button class="bx" onclick="event.stopPropagation();toast('Excel gerado!')">XLS</button></div></div>`).join('')}</div>`;
+}
+
+async function pgProvDash(){
+  const[myDocs,myWorks,myPerms]=await Promise.all([
+    getCol('documents').then(r=>r.filter(d=>d.createdBy===CU.uid)),
+    getCol('workers').then(r=>r.filter(w=>w.createdBy===CU.uid)),
+    getCol('permits').then(r=>r.filter(p=>p.createdBy===CU.uid)),
+  ]);
+  const warn=myDocs.filter(d=>d.status!=='green');
+  return`<div class="kg"><div class="kc"><div class="kl">Documentos</div><div class="kv">${myDocs.length}</div><div class="kd">${myDocs.filter(d=>d.status==='green').length} em dia</div></div>
+    <div class="kc"><div class="kl">Trabalhadores</div><div class="kv">${myWorks.length}</div></div>
+    <div class="kc"><div class="kl">Minhas PTs</div><div class="kv">${myPerms.length}</div></div>
+    <div class="kc"><div class="kl">Alertas</div><div class="kv" style="color:${warn.length>0?'var(--red)':'var(--green)'}">${warn.length}</div></div>
+  </div>
+  ${warn.length>0?`<div class="astrip as-d">⚠ ${warn.length} documento${warn.length>1?'s':''} com alerta — verifique a aba Documentos.</div>`:`<div class="astrip as-s">✅ Documentos em dia!</div>`}`;
+}
+
+async function pgProvDocs(){
+  const rows=await getCol('documents').then(r=>r.filter(d=>d.createdBy===CU.uid));
+  return`<div class="astrip as-i" style="margin-bottom:13px">ℹ Suba o arquivo no Google Drive e cole o link abaixo. O EHS Team fará a aprovação.</div>
+  <button class="btn btng" style="margin-bottom:13px" onclick="showModal('m-doc')">+ Novo Documento</button>
+  <div class="dg2">${rows.length===0?`<div style="color:var(--text3);font-size:13px">Nenhum documento cadastrado ainda.</div>`:
+    rows.map(d=>`<div class="dc ${d.status}"><div style="font-size:13px;font-weight:500">${d.name}</div>
+    <div style="font-size:11px;color:var(--text2)">Venc: ${fd(d.exp)}</div>
+    ${dbdg(d.status,d.days)}
+    <span class="badge ${d.approvalStatus==='approved'?'bg':d.approvalStatus==='rejected'?'br':'by'}" style="margin-top:4px">${d.approvalStatus==='approved'?'✓ Aprovado':d.approvalStatus==='rejected'?'✕ Rejeitado':'Em revisão'}</span>
+    ${d.driveLink?`<a href="${d.driveLink}" target="_blank" class="bx" style="display:inline-block;margin-top:4px">📎 Abrir</a>`:''}</div>`).join('')}</div>`;
+}
+
+async function pgProvWorkers(){
+  const rows=await getCol('workers').then(r=>r.filter(w=>w.createdBy===CU.uid));
+  return`<button class="btn btng" style="margin-bottom:13px" onclick="showModal('m-work')">+ Cadastrar Trabalhador</button>
+  <div class="card"><div class="tw"><table><thead><tr><th>Trabalhador</th><th>Função</th><th>Certificado EHS</th></tr></thead>
+  <tbody>${rows.length===0?`<tr><td colspan="3" style="text-align:center;color:var(--text3);padding:18px">Nenhum trabalhador cadastrado.</td></tr>`:
+    rows.map(w=>{const d=du(w.certExpiry);const cs=ds(d);return`<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="wav">${ini(w.name)}</div><span style="font-weight:500">${w.name}</span></div></td>
+    <td style="font-size:12px">${w.role||'—'}</td><td>${w.certExpiry?dbdg(cs,d):'<span class="badge bgr">Sem cert.</span>'}</td></tr>`;}).join('')}
+  </tbody></table></div></div>`;
+}
+
+async function pgProvPermits(){
+  const rows=await getCol('permits').then(r=>r.filter(p=>p.createdBy===CU.uid));
+  return`<button class="btn btng" style="margin-bottom:13px" onclick="showModal('m-pt')">+ Solicitar PT</button>
+  ${rows.length===0?`<div style="color:var(--text3);font-size:13px;padding:8px">Nenhuma PT solicitada ainda.</div>`:
+    rows.map(p=>`<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+    <div><div style="font-size:13px;font-weight:500">${p.type}</div><div style="font-size:12px;color:var(--text2)">${p.area||'—'} · ${fd(p.date)}</div></div>${ptbdg(p.status)}</div>`).join('')}`;
+}
+
+async function pgProvAcademy(){
+  return`<div class="astrip as-i" style="margin-bottom:13px">📅 Recertificação notificada no dia 335 — 30 dias antes do vencimento em 365 dias.</div>
+  <div class="g3">${[{nm:'Integração Geral EHS',ic:'🏭',cat:'Obrigatório'},{nm:'Trabalho em Altura NR-35',ic:'🪜',cat:'Específico'},{nm:'Primeiros Socorros',ic:'🩺',cat:'Recomendado'}].map(c=>`
+    <div class="cc"><div class="cth">${c.ic}</div><div class="cb"><div style="font-size:13px;font-weight:600;margin-bottom:6px">${c.nm}</div>
+    <span class="badge ${c.cat==='Obrigatório'?'br':c.cat==='Específico'?'by':'bb'}">${c.cat}</span>
+    <div style="margin-top:10px"><button class="bx ok" onclick="toast('Iniciando curso...')">▶ Acessar</button></div></div></div>`).join('')}</div>`;
+}
+
+function pgCheckin(){
+  return`<div style="max-width:440px;margin:0 auto">
+    <div class="card" style="text-align:center;padding:26px;margin-bottom:13px">
+      <div style="font-size:38px;margin-bottom:11px">📱</div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:5px">Escanear QR do Trabalhador</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px">Aponte a câmera para o QR Code do crachá digital</div>
+      <div style="background:var(--bg3);border:2px dashed var(--border2);border-radius:10px;padding:32px;margin-bottom:13px;cursor:pointer">
+        <div style="font-size:34px">📷</div><div style="font-size:12px;color:var(--text3);margin-top:5px">Câmera em desenvolvimento</div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="btn btng" onclick="simScan('ok')">✅ Simular APTO</button>
+        <button class="btn" style="border-color:var(--rbrd);color:var(--red)" onclick="simScan('blocked')">❌ BLOQUEADO</button>
+      </div>
+    </div>
+    <div id="scanres"></div>
+  </div>`;
+}
+
+async function pgExecDash(){
+  const[provs,incs,works]=await Promise.all([getCol('providers'),getCol('incidents'),getCol('workers')]);
+  return`<div class="kg">
+    <div class="kc"><div class="kl">Fornecedores Ativos</div><div class="kv" style="color:var(--green)">${provs.filter(p=>p.status==='approved').length}</div></div>
+    <div class="kc"><div class="kl">Total Trabalhadores</div><div class="kv">${works.length}</div></div>
+    <div class="kc"><div class="kl">Total Incidentes</div><div class="kv">${incs.length}</div></div>
+    <div class="kc"><div class="kl">Incidentes Abertos</div><div class="kv" style="color:var(--red)">${incs.filter(i=>i.status==='open').length}</div></div>
+  </div>`;
+}
+
+window.simScan=(t)=>{
+  const r=$('scanres');if(!r)return;
+  if(t==='ok')r.innerHTML=`<div style="background:var(--gbg);border:2px solid var(--green);border-radius:10px;padding:16px;text-align:center"><div style="font-size:34px;margin-bottom:7px">✅</div><div style="font-size:17px;font-weight:700;color:var(--green)">ACESSO LIBERADO</div><div style="font-size:13px;color:var(--text2);margin-top:5px">Carlos Mendes · MetalTech · Cert. vigente</div><button class="btn btng" style="margin-top:11px;width:100%" onclick="toast('Check-in registrado!')">Confirmar Check-in</button></div>`;
+  else r.innerHTML=`<div style="background:var(--rbg);border:2px solid var(--red);border-radius:10px;padding:16px;text-align:center"><div style="font-size:34px;margin-bottom:7px">🚫</div><div style="font-size:17px;font-weight:700;color:var(--red)">ACESSO NEGADO</div><div style="font-size:13px;color:var(--text2);margin-top:5px">Empresa bloqueada — documentação vencida</div></div>`;
+};
+
+window.filterT=(q,id)=>{const ql=q.toLowerCase();document.querySelectorAll(`#${id} tbody tr`).forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(ql)?'':'none'})};
+
+</script>
+</body>
+</html>
