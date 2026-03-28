@@ -539,26 +539,18 @@ window.topbarAction=()=>{const a=tbActions[CP];if(a)showModal(a.m)};
 
 
 function enterApp(){
-  // Always hide loading overlay first
   $('loading').style.display='none';
-  try{
-    hide('auth-screen');
-    show('app');
-    $('uav').textContent=ini(CU.name);
-    $('uname').textContent=CU.name;
-    $('urole').textContent={ehs:'EHS Team',provider:'Fornecedor',guard:'Portaria',director:'Diretoria'}[CU.role]||CU.role;
-    buildNav();
-    const firstPage=(navCfg[CR]||[])[0]?.id||'dashboard';
-    navigateTo(firstPage);
-    setTimeout(checkAlerts,1400);
-  }catch(err){
-    $('loading').style.display='none';
-    document.body.innerHTML=`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-family:sans-serif;background:#f4f6f8;padding:20px">
-      <div style="font-size:32px">⚠️</div>
-      <div style="font-size:16px;font-weight:600;color:#dc2626">Erro: ${err.message}</div>
-      <button onclick="localStorage.clear();location.reload()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">Limpar e Recarregar</button>
-    </div>`;
-  }
+  hide('auth-screen');
+  show('app');
+  // Safe user setup
+  if(!CU) { show('auth-screen','flex'); return; }
+  $('uav').textContent = ini(CU.name||'?');
+  $('uname').textContent = CU.name||'Usuário';
+  $('urole').textContent = {ehs:'EHS Team',provider:'Fornecedor',guard:'Portaria',director:'Diretoria'}[CU.role]||CU.role||'—';
+  buildNav();
+  const firstPage = (navCfg[CU.role]||navCfg.ehs)[0].id;
+  navigateTo(firstPage);
+  setTimeout(checkAlerts, 1400);
 }
 
 
@@ -688,8 +680,13 @@ const pgMap={dashboard:pgDash,analytics:pgAnalytics,providers:pgProviders,worker
 async function renderPage(pg){
   const c=$('content');
   c.innerHTML=`<div style="display:flex;align-items:center;gap:9px;padding:18px 0;color:var(--text2)"><div class="spin" style="width:18px;height:18px;border-width:2px"></div>Carregando...</div>`;
-  try{const fn=pgMap[pg];c.innerHTML=fn?await fn():`<div style="text-align:center;padding:48px;color:var(--text3)"><div style="font-size:36px">🚧</div><div style="font-size:14px;font-weight:500;margin-top:10px">Em desenvolvimento</div></div>`}
-  catch(e){c.innerHTML=`<div class="astrip as-d">Não foi possível carregar esta página. Tente novamente.</div>`;console.error(e)}
+  try{
+    const fn=pgMap[pg];
+    c.innerHTML=fn ? await fn() : `<div style="text-align:center;padding:48px;color:var(--text3)"><div style="font-size:36px">🚧</div><div style="font-size:14px;font-weight:500;margin-top:10px">Em desenvolvimento</div></div>`;
+  }catch(e){
+    console.error('renderPage error:',e);
+    c.innerHTML=`<div class="astrip as-d" style="margin:20px">Erro ao carregar esta página. Tente novamente.</div>`;
+  }
 }
 
 // ════════════ PAGES ═══════════════════════════════════
